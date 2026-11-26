@@ -1,0 +1,112 @@
+---
+title: "A clean REST API with Express: structure, validation and errors"
+description: "Thin routes, validation at the edge, consistent error responses — a small structure that keeps Node.js APIs predictable as they grow."
+date: "2026-11-05"
+category: "Backend"
+tags: ["nodejs", "express", "api"]
+featured: false
+status: "draft"
+---
+
+Express gives you very little structure by default, which is both its charm and its trap. A few conventions go a long way toward an API that front-end developers enjoy consuming.
+
+## Keep routes thin
+
+Routes should read like a table of contents: which method and path, which middleware, which handler.
+
+```js
+// routes/items.js
+import { Router } from "express";
+import { validate } from "../middleware/validate.js";
+import { listItemsQuery } from "../schemas/items.js";
+import { listItems } from "../controllers/items.js";
+
+export const items = Router();
+
+items.get("/", validate({ query: listItemsQuery }), listItems);
+```
+
+Business logic lives in controllers (or services), not in the route file.
+
+## Validate at the edge
+
+Never trust input — not even from your own front end. Validate the request **before** any business logic runs, and fail fast with a clear message.
+
+```js
+// middleware/validate.js
+export function validate(schemas) {
+  return (req, res, next) => {
+    for (const [part, schema] of Object.entries(schemas)) {
+      const result = schema.safeParse(req[part]);
+      if (!result.success) {
+        return res.status(400).json({
+          error: "ValidationError",
+          message: result.error.issues[0]?.message ?? "Invalid request",
+        });
+      }
+      req.valid = { ...req.valid, [part]: result.data };
+    }
+    next();
+  };
+}
+```
+
+Using the same schema library on the client and server (Zod works well for both) keeps rules in sync.
+
+## Use status codes deliberately
+
+| Situation | Status |
+| --- | --- |
+| Success with a body | `200 OK` |
+| Resource created | `201 Created` |
+| Input is invalid | `400 Bad Request` / `422 Unprocessable Content` |
+| Not signed in | `401 Unauthorized` |
+| Signed in, not allowed | `403 Forbidden` |
+| Doesn't exist | `404 Not Found` |
+| Too many requests | `429 Too Many Requests` |
+| A dependency is down | `503 Service Unavailable` |
+
+Clients can then branch on the status code instead of parsing error strings.
+
+## One error shape, one error handler
+
+Pick a consistent error envelope and produce it from a single error-handling middleware.
+
+```js
+// controllers/items.js
+export async function listItems(req, res, next) {
+  try {
+    const items = await Item.find({ status: req.valid.query.status }).limit(req.valid.query.limit);
+    res.json({ data: items });
+  } catch (err) {
+    next(err);
+  }
+}
+
+// app.js — registered last
+app.use((err, req, res, _next) => {
+  const status = err.status ?? 500;
+  if (status >= 500) console.error(err);
+  res.status(status).json({
+    error: err.name ?? "InternalError",
+    message: status >= 500 ? "Something went wrong" : err.message,
+  });
+});
+```
+
+<Callout type="warning">
+  Don't leak stack traces or database errors to clients in production. Log the details on the server; send a safe message to the client.
+</Callout>
+
+## Design for the UI that consumes it
+
+A few small decisions make front-end work much easier:
+
+- **Predictable envelopes** — `{ data }` on success, `{ error, message }` on failure.
+- **Pagination built in** — accept `limit` and a cursor or `page`, and cap `limit`.
+- **Stable field names** — renaming a field is a breaking change.
+- **Timeouts on dependencies** — a slow database should become a fast `503`, not a hanging request.
+
+## Wrapping up
+
+Thin routes, validation before logic, deliberate status codes and a single error handler. None of it is complicated, and together it makes an Express API predictable for everyone who uses it.
