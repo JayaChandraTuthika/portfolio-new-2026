@@ -14,6 +14,7 @@ import { getPosts } from "@/lib/blog";
 import { personJsonLd, websiteJsonLd } from "@/lib/seo";
 import "./globals.css";
 
+
 const display = localFont({
   src: "../fonts/space-grotesk-latin-wght-normal.woff2",
   variable: "--font-space-grotesk",
