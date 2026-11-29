@@ -115,12 +115,14 @@ export interface Project {
   year: number;
   status: string;
   featured: boolean;
-  illustration: "kido" | "gyde" | "movify" | "portfolio";
+  illustration: "kido" | "gyde" | "movify" | "portfolio" | "horizon" | "authms" | "football" | "media";
   summary: string;
   stack: string[];
   links: ProjectLink[];
   /** Case-study sections. Any empty section is hidden on the site. */
   overview: string;
+  /** Feature list taken from the résumé. */
+  features?: string[];
   problem?: string;
   challenge?: string;
   contribution?: string[];
@@ -131,24 +133,4 @@ export interface Project {
   outcome?: string[];
   future?: string[];
   architecture?: ProjectDiagram;
-}
-
-export interface PostMeta {
-  slug: string;
-  title: string;
-  description: string;
-  date: string;
-  updated?: string;
-  category: string;
-  tags: string[];
-  featured: boolean;
-  status: "draft" | "published";
-  readingTime: string;
-  words: number;
-}
-
-export interface Heading {
-  depth: 2 | 3;
-  text: string;
-  id: string;
 }

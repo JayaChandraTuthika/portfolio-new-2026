@@ -39,6 +39,6 @@ export function formatDuration(months: number): string {
 }
 
 export function absoluteUrl(path = "/"): string {
-  const base = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://portfolio.chandra.one").replace(/\/$/, "");
+  const base = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.jayachandra.site").replace(/\/$/, "");
   return `${base}${path.startsWith("/") ? path : `/${path}`}`;
 }

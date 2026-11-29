@@ -186,9 +186,32 @@ export function ContactForm({ email }: { email: string }) {
             </a>
           </Button>
         ) : (
-          <Button type="submit" size="lg" disabled={isSubmitting} data-testid="contact-submit">
-            {isSubmitting ? <Loader2 className="animate-spin" /> : <Send />}
-            {isSubmitting ? "Sending…" : "Send message"}
+          <Button
+            type="submit"
+            size="lg"
+            disabled={isSubmitting}
+            data-testid="contact-submit"
+            className="overflow-hidden"
+          >
+            {isSubmitting ? (
+              <Loader2 className="animate-spin" />
+            ) : (
+              // The paper plane from the old portfolio: it takes off when a message is sent.
+              <motion.span
+                aria-hidden
+                className="inline-flex"
+                initial={false}
+                animate={
+                  status.state === "success"
+                    ? { x: [0, 6, 46], y: [0, 2, -34], rotate: [0, 8, -18], opacity: [1, 1, 0] }
+                    : { x: 0, y: 0, rotate: 0, opacity: 1 }
+                }
+                transition={{ duration: status.state === "success" ? 0.9 : 0.3, ease: "easeIn" }}
+              >
+                <Send />
+              </motion.span>
+            )}
+            {isSubmitting ? "Sending…" : status.state === "success" ? "Sent!" : "Send message"}
           </Button>
         )}
       </div>

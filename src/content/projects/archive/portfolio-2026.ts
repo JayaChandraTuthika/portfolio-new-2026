@@ -13,7 +13,7 @@ export const portfolio2026: Project = {
   featured: true,
   illustration: "portfolio",
   summary:
-    "A Next.js 16 portfolio with a WebGL hero, an interactive architecture playground, an MDX blog and a secure contact pipeline — built on Server Components with small client islands.",
+    "A Next.js 16 portfolio with a WebGL hero, an interactive architecture playground and a secure contact pipeline — built on Server Components with small client islands.",
   stack: [
     "Next.js 16",
     "React 19",
@@ -24,9 +24,8 @@ export const portfolio2026: Project = {
     "Three.js / R3F",
     "React Flow",
     "Recharts",
-    "MDX",
     "Zod",
-    "Resend",
+    "EmailJS",
     "Playwright",
   ],
   links: [],
@@ -50,33 +49,30 @@ export const portfolio2026: Project = {
   security: [
     "Strict security headers: CSP, frame-ancestors none, HSTS, nosniff, referrer and permissions policies.",
     "Contact API validates on the server with Zod, checks origin, uses a honeypot and timing check, and rate-limits by IP.",
-    "The Resend API key is server-only; the browser never sees it.",
+    "Email delivery (EmailJS) is called from the server; its IDs and keys never reach the browser.",
     "No third-party scripts, trackers or analytics.",
   ],
   tradeoffs: [
     "CSP uses 'unsafe-inline' for scripts instead of nonces so pages can stay statically prerendered and CDN-cacheable.",
     "The rate limiter is in-memory (per server instance) — simple and dependency-free, but not shared across instances.",
   ],
-  future: [
-    "Publish the reviewed blog articles.",
-    "Add screenshots and deeper write-ups to the professional case studies.",
-  ],
+  future: ["Add screenshots and deeper write-ups to the professional case studies."],
   architecture: {
     caption: "How this site is put together.",
     nodes: [
       { id: "visitor", label: "Visitor", sub: "Browser", col: 0, row: 1, tone: "edge" },
       { id: "shell", label: "Static shell", sub: "Prerendered RSC", col: 1, row: 0, tone: "client" },
       { id: "islands", label: "Client islands", sub: "3D · Flow · Forms", col: 1, row: 2, tone: "client" },
-      { id: "content", label: "Typed content", sub: "config/*.ts · MDX", col: 2, row: 0, tone: "data" },
+      { id: "content", label: "Typed content", sub: "config/*.ts", col: 2, row: 0, tone: "data" },
       { id: "api", label: "/api/contact", sub: "Zod · rate limit", col: 2, row: 2, tone: "server" },
-      { id: "resend", label: "Resend", sub: "Email delivery", col: 3, row: 2, tone: "edge" },
+      { id: "mailer", label: "EmailJS", sub: "Email delivery", col: 3, row: 2, tone: "edge" },
     ],
     edges: [
       ["visitor", "shell", "HTML"],
       ["visitor", "islands", "hydrate"],
       ["shell", "content", "build"],
       ["islands", "api", "POST"],
-      ["api", "resend"],
+      ["api", "mailer"],
     ],
   },
 };

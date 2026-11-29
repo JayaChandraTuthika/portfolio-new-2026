@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, ArrowUpRight, Calendar, Building2, Layers } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Building2, Calendar, Check, Layers } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -38,6 +38,7 @@ export async function generateMetadata({ params }: PageProps<"/projects/[slug]">
 }
 
 type SectionKey =
+  | "features"
   | "problem"
   | "challenge"
   | "contribution"
@@ -50,6 +51,7 @@ type SectionKey =
 
 const sectionTitles: Record<SectionKey | "overview" | "architecture" | "stack", string> = {
   overview: "Overview",
+  features: "Key features",
   problem: "The problem",
   challenge: "Technical challenge",
   contribution: "My contribution",
@@ -100,6 +102,7 @@ async function CaseStudy({ params }: { params: Promise<{ slug: string }> }) {
 
   const order: Array<keyof typeof sectionTitles> = [
     "overview",
+    "features",
     "problem",
     "challenge",
     "contribution",
@@ -132,6 +135,20 @@ async function CaseStudy({ params }: { params: Promise<{ slug: string }> }) {
             {p.stack.map((s) => (
               <li key={s} className="rounded-lg border border-border bg-card px-3 py-1.5 text-sm text-fg">
                 {s}
+              </li>
+            ))}
+          </ul>
+        );
+      case "features":
+        return (
+          <ul className="grid gap-2.5 sm:grid-cols-2">
+            {(p.features ?? []).map((f) => (
+              <li
+                key={f}
+                className="flex items-start gap-2.5 rounded-xl border border-border bg-card px-3.5 py-3 text-[0.95rem] text-fg"
+              >
+                <Check className="mt-0.5 size-4 shrink-0 text-success-text" aria-hidden />
+                {f}
               </li>
             ))}
           </ul>
@@ -198,7 +215,10 @@ async function CaseStudy({ params }: { params: Promise<{ slug: string }> }) {
                 <dt className="flex items-center gap-1.5 font-mono text-[0.68rem] tracking-[0.14em] text-subtle uppercase">
                   <Building2 className="size-3.5" aria-hidden /> Context
                 </dt>
-                <dd className="mt-1 text-fg">{p.organisation ?? "Personal project"}</dd>
+                <dd className="mt-1 text-fg">
+                  {p.organisation ??
+                    (p.kind === "Professional" ? "Professional project" : "Personal project")}
+                </dd>
               </div>
               <div>
                 <dt className="flex items-center gap-1.5 font-mono text-[0.68rem] tracking-[0.14em] text-subtle uppercase">

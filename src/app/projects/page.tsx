@@ -7,7 +7,7 @@ import { projects } from "@/content/projects";
 export const metadata: Metadata = {
   title: "Projects",
   description:
-    "Case studies: Kidolearning & Kidoschool LMS, the Gyde website, Movify (MERN) and this Next.js portfolio.",
+    "Case studies: Horizon (OSINT platform), AUTH-MS, Morecambe FC website & CMS, Sikh Channel, Kidolearning & Kidoschool and the Gyde website.",
   alternates: { canonical: "/projects" },
 };
 
@@ -27,7 +27,7 @@ export default function ProjectsPage() {
         crumbs={[{ label: "Home", href: "/" }, { label: "Projects" }]}
         eyebrow="<Projects />"
         title="Projects & case studies"
-        description="Professional products, a personal full-stack build and this site — with the problem, my contribution and the architecture behind each."
+        description="Professional products I've worked on — with the problem, the key features, my contribution and the architecture behind each."
       />
       <div className="container-page pb-16">
         <ProjectExplorer projects={items} />

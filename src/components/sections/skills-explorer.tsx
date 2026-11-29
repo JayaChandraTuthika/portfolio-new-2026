@@ -22,9 +22,10 @@ export interface ExplorerCategory {
 const layoutSpan: Record<string, string> = {
   frontend: "lg:col-span-2",
   backend: "lg:col-span-1",
-  languages: "lg:col-span-1",
   data: "lg:col-span-1",
-  tools: "lg:col-span-1",
+  auth: "lg:col-span-1",
+  languages: "lg:col-span-1",
+  tools: "lg:col-span-3",
 };
 
 export function SkillsExplorer({
@@ -108,8 +109,9 @@ export function SkillsExplorer({
                 <ul
                   className={cn(
                     "mt-5 grid gap-1.5",
-                    (cat.id === "frontend" || single) && "sm:grid-cols-2",
-                    single && "lg:grid-cols-3",
+                    (cat.id === "frontend" || cat.id === "tools" || single) && "sm:grid-cols-2",
+                    (single || cat.id === "tools") && "lg:grid-cols-3",
+                    cat.id === "tools" && !single && "xl:grid-cols-4",
                   )}
                 >
                   {cat.items.map((s) => {

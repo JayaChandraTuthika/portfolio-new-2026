@@ -1,8 +1,8 @@
 # Purna Sri Jayachandra — Portfolio
 
-A production-ready personal portfolio for a **Full-Stack Developer** (React · Next.js · Angular · Node.js · Express · MongoDB), built with Next.js 16, React 19 and TypeScript.
+A production-ready personal portfolio for a **Full Stack Developer** (React · Next.js · Angular · Node.js · Express · PostgreSQL · MongoDB), built with Next.js 16, React 19 and TypeScript.
 
-It ships an interactive WebGL hero, an architecture playground called **Inside the Stack**, case-study pages, an MDX blog, a ⌘K command palette, dark and light themes, and a secure contact form. Every personal fact lives in typed config and content files, so you can update the site without touching UI components.
+It ships an interactive WebGL hero, an architecture playground called **Inside the Stack**, case-study pages, a ⌘K command palette, dark and light themes, and a secure contact form. Every personal fact lives in typed config and content files, so you can update the site without touching UI components.
 
 | Dark                                                 | Light                                                  |
 | ---------------------------------------------------- | ------------------------------------------------------ |
@@ -19,8 +19,7 @@ It ships an interactive WebGL hero, an architecture playground called **Inside t
 - [Tech stack](#tech-stack)
 - [Getting started](#getting-started)
 - [Editing your content](#editing-your-content)
-- [Blog workflow](#blog-workflow)
-- [Contact form (Resend)](#contact-form-resend)
+- [Contact form (EmailJS)](#contact-form-emailjs)
 - [Project structure](#project-structure)
 - [Quality, testing & CI](#quality-testing--ci)
 - [Security](#security)
@@ -39,8 +38,7 @@ It ships an interactive WebGL hero, an architecture playground called **Inside t
 | Motion            | Motion (Framer Motion), GSAP + ScrollTrigger, Lenis smooth scroll, React `<ViewTransition>` page transitions    |
 | 3D                | Three.js, React Three Fiber, Drei                                                                               |
 | Diagrams & charts | React Flow (`@xyflow/react`), Recharts                                                                          |
-| Content           | MDX (`@mdx-js/mdx`) with Shiki dual-theme highlighting, `gray-matter`, `reading-time`                           |
-| Forms             | React Hook Form, Zod (shared client/server schema), Resend                                                      |
+| Forms             | React Hook Form, Zod (shared client/server schema), EmailJS (server-side), optional Resend                      |
 | Theming & icons   | `next-themes`, Lucide, Simple Icons                                                                             |
 | Tooling           | ESLint (`eslint-config-next`), Prettier (+ Tailwind plugin), Playwright                                         |
 
@@ -60,7 +58,7 @@ npm run dev                    # http://localhost:3000
 
 | Script                            | What it does                                            |
 | --------------------------------- | ------------------------------------------------------- |
-| `npm run dev`                     | Development server (draft blog posts are visible)       |
+| `npm run dev`                     | Development server                                      |
 | `npm run build`                   | Production build                                        |
 | `npm run start`                   | Serve the production build                              |
 | `npm run lint`                    | ESLint                                                  |
@@ -80,7 +78,6 @@ You never need to edit UI components to change what the site says.
 | Headline, roles, about text, experience, skills, metrics, milestones, certifications, education | `src/config/portfolio.ts`                                |
 | Navigation                                                                                      | `src/config/navigation.ts`                               |
 | Case studies (one file per project)                                                             | `src/content/projects/*.ts` (+ list order in `index.ts`) |
-| Blog articles                                                                                   | `src/content/blog/*.mdx`                                 |
 | Architecture playground scenarios                                                               | `src/content/architecture/scenarios.ts`                  |
 | Résumé PDF                                                                                      | `public/resume/`                                         |
 
@@ -92,58 +89,52 @@ You never need to edit UI components to change what the site says.
 - **Continuous learning.** Add items to `learning` in `portfolio.ts`. The block stays hidden while the list is empty. Planned certifications are never shown as earned.
 - **Case-study sections.** Every section is optional, and empty ones are hidden automatically. Fill in `approach`, `security`, `tradeoffs`, `lessons`, `outcome` and `future` with details you can vouch for.
 
-**Adding a project:** copy one of the files in `src/content/projects/`, give it a unique `slug`, and add it to the array in `src/content/projects/index.ts`. Then pick an `illustration` (`kido`, `gyde`, `movify` or `portfolio`), or add a new SVG in `src/components/projects/project-illustration.tsx`.
+**Adding a project:** copy one of the files in `src/content/projects/`, give it a unique `slug`, and add it to the array in `src/content/projects/index.ts`. Then pick an `illustration` (`horizon`, `authms`, `football`, `media`, `kido` or `gyde`), or add a new SVG in `src/components/projects/project-illustration.tsx`. Retired case studies (Movify, Portfolio 2026) are kept in `src/content/projects/archive/` and can be restored the same way.
 
 ---
 
-## Blog workflow
+## Contact form (EmailJS)
 
-Articles are MDX files with frontmatter:
+The form sends through **EmailJS**, using the same service and template as the previous portfolio. The difference is _where_ it's called from. The old site called EmailJS from the visitor's browser. This site calls EmailJS's REST API from its own server route, so the IDs and keys never reach the browser and every message passes the server-side checks below first.
 
-```mdx
----
-title: "My article"
-description: "One-sentence summary."
-date: "2026-11-20"
-category: "React"
-tags: ["react", "performance"]
-featured: false
-status: "draft" # draft | published
----
-```
+**Setup**
 
-- `next dev` shows drafts, each with a **Draft** badge.
-- Production builds publish only `status: "published"` articles. Drafts return a real 404 and are left out of the sitemap.
-- To preview drafts on a staging deployment, set `SHOW_DRAFTS=true`.
-- MDX can use `<Callout type="note | tip | warning">`. Code fences get Shiki highlighting that follows the site theme, plus a copy button.
-
-The four included articles (React Server Components, reusable React components, Express REST APIs and front-end performance) are **drafts written for review**. Read them, edit them in your own voice, then switch them to `published`.
-
----
-
-## Contact form (Resend)
-
-1. Create a [Resend](https://resend.com) account and verify a sending domain.
-2. Set these values in `.env.local`, or in your host's environment settings:
+1. In the EmailJS dashboard, open **Account → Security** and turn on **"Allow EmailJS API for non-browser applications"**. Without this, EmailJS rejects server requests (403), and the server log tells you so.
+2. Put your IDs in `.env.local`, or in your host's environment settings:
 
    ```env
-   RESEND_API_KEY=re_xxx
-   CONTACT_TO_EMAIL=chandra4204@gmail.com
-   CONTACT_FROM_EMAIL="Portfolio <hello@your-domain.com>"
+   EMAILJS_SERVICE_ID=service_xxxxxxx
+   EMAILJS_TEMPLATE_ID=template_xxxxxxx
+   EMAILJS_PUBLIC_KEY=xxxxxxxxxxxxxxxxx
+   # only if "Use Private Key" is enabled in Account → Security (recommended)
+   EMAILJS_PRIVATE_KEY=xxxxxxxxxxxxxxxxx
    ```
 
 3. Restart the server.
 
-If these values are missing, the form says it isn't configured and offers a working `mailto:` link instead. Nothing fails silently.
+**Template variables.** The server sends the same variable names the old form used, so your existing template keeps working unchanged:
 
-The API key is used only in `src/app/api/contact/route.ts` and never reaches the browser. The route:
+| Variable              | Value                                                          |
+| --------------------- | -------------------------------------------------------------- |
+| `{{contact_name}}`    | Sender's name                                                  |
+| `{{contact_email}}`   | Sender's email                                                 |
+| `{{contact_message}}` | `Subject: …` followed by the message                           |
+| `{{contact_subject}}` | Subject on its own (optional)                                  |
+| `{{reply_to}}`        | Sender's email, for the template's _Reply To_ field (optional) |
+
+**Alternative: Resend.** If you'd rather send from your own domain, leave the EmailJS variables empty and set `RESEND_API_KEY`, `CONTACT_TO_EMAIL` and `CONTACT_FROM_EMAIL` instead. EmailJS is used whenever both are configured.
+
+If no provider is configured, the form says it isn't set up and offers a working `mailto:` link instead. Nothing fails silently.
+
+Email credentials are read only on the server (`src/lib/mailer.ts`). The route (`src/app/api/contact/route.ts`):
 
 - checks that the request comes from the same origin
 - caps the request body size
 - rate-limits each IP to 5 messages per 10 minutes
 - re-validates every field with the shared Zod schema
 - silently drops bots, detected by a honeypot field and fill time
-- escapes HTML before building the email
+
+On success, the paper-plane icon from the old site takes off.
 
 The rate limiter keeps its counts in memory on each server instance. If you run several instances, swap it for a shared store such as Redis or Upstash.
 
@@ -157,7 +148,6 @@ src/
     page.tsx                # home — all sections
     about/ experience/ architecture/ contact/
     projects/ projects/[slug]/      # case studies (+ dynamic OG images)
-    blog/ blog/[slug]/              # MDX articles (+ dynamic OG images)
     api/contact/ api/health/
     sitemap.ts robots.ts manifest.ts opengraph-image.tsx icon.svg not-found.tsx
   components/
@@ -167,11 +157,11 @@ src/
     animations/    # reveal, text reveal, magnetic, tilt, counter, backgrounds…
     three/         # R3F stack scene + SVG fallback
     architecture/  # React Flow playground
-    projects/ blog/ contact/ charts/ terminal/
+    projects/ contact/ charts/ terminal/
   config/          # site.ts · portfolio.ts · navigation.ts
-  content/         # projects/*.ts · blog/*.mdx · architecture/*.ts
+  content/         # projects/*.ts · architecture/*.ts
   hooks/ lib/ types/
-  proxy.ts         # real 404s for unknown project/blog slugs
+  proxy.ts         # real 404s for unknown project slugs
 public/resume/     # résumé PDF
 tests/             # Playwright specs
 ```
@@ -186,7 +176,7 @@ npx playwright install chromium   # first time only
 npm run test:e2e
 ```
 
-The Playwright suite has 21 tests on desktop and mobile. It covers:
+The Playwright suite has 20 tests on desktop and mobile. It covers:
 
 - hero rendering, with no console errors
 - section navigation
@@ -199,7 +189,6 @@ The Playwright suite has 21 tests on desktop and mobile. It covers:
 - every case study page
 - real 404s
 - the architecture simulation
-- the blog
 - security headers
 - contact API validation, honeypot and origin checks
 - SEO endpoints
@@ -239,7 +228,7 @@ To run the tests against a Chromium you already have installed, set `PLAYWRIGHT_
 - **Lazy loading.** React Flow loads only when the playground is about to scroll into view. Repeated technology logos share one SVG sprite.
 - **Fonts.** Self-hosted, using `display: swap`.
 - **Reduced motion.** `prefers-reduced-motion` turns off Lenis, the parallax and tilt effects, packet animations and the CSS animations.
-- **Keyboard and screen readers.** The site has a skip link, visible focus states, labelled forms with `aria-invalid` and `aria-describedby`, and a keyboard-operable palette, menus and tabs. It uses semantic landmarks, JSON-LD for Person, WebSite, TechArticle, CreativeWork and BreadcrumbList, and dynamic Open Graph images.
+- **Keyboard and screen readers.** The site has a skip link, visible focus states, labelled forms with `aria-invalid` and `aria-describedby`, and a keyboard-operable palette, menus and tabs. It uses semantic landmarks, JSON-LD for Person, WebSite, CreativeWork and BreadcrumbList, and dynamic Open Graph images.
 
 The targets are Lighthouse 95+ for accessibility, best practices and SEO, LCP under 2.5 s, CLS under 0.1 and INP under 200 ms. These are **goals**, not measured results. Measure them on your own deployment.
 
@@ -251,7 +240,7 @@ The targets are Lighthouse 95+ for accessibility, best practices and SEO, LCP un
 
 1. Push the repo to GitHub, then import it on [vercel.com](https://vercel.com).
 2. Add the environment variables from `.env.example`, with `NEXT_PUBLIC_SITE_URL` set to your domain.
-3. Deploy. Every push to `main` deploys to production, and every pull request gets a preview URL. You can set `SHOW_DRAFTS=true` for preview deployments only.
+3. Deploy. Every push to `main` deploys to production, and every pull request gets a preview URL.
 
 ### Docker
 
@@ -306,6 +295,5 @@ Keep secrets in SSM Parameter Store or Secrets Manager and inject them into the 
 - [ ] Read every `REVIEW:` line in `src/config/portfolio.ts` and `src/content/projects/*` and put it in your own words.
 - [ ] Confirm the location, title and dates in `src/config/site.ts` and `portfolio.ts`.
 - [ ] Add a portrait (optional) and replace the résumé PDF if you've updated it.
-- [ ] Review the four draft articles, then set `status: "published"` on the ones you approve.
-- [ ] Configure Resend, or leave the form in its clearly labelled `mailto` fallback.
+- [ ] Turn on "Allow EmailJS API for non-browser applications" in EmailJS and set the `EMAILJS_*` variables on your host, or leave the form in its clearly labelled `mailto` fallback.
 - [ ] Set `NEXT_PUBLIC_SITE_URL` to the production domain.

@@ -1,19 +1,7 @@
 "use client";
 
 import { Command } from "cmdk";
-import {
-  ArrowRight,
-  BookOpen,
-  Check,
-  Copy,
-  FileDown,
-  FolderGit2,
-  Hash,
-  Laptop,
-  Moon,
-  Search,
-  Sun,
-} from "lucide-react";
+import { ArrowRight, Check, Copy, FileDown, FolderGit2, Hash, Laptop, Moon, Search, Sun } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { useCallback, useEffect, useState } from "react";
@@ -31,7 +19,6 @@ export function openCommandPalette() {
 
 export interface PaletteData {
   projects: { slug: string; title: string; category: string }[];
-  posts: { slug: string; title: string }[];
 }
 
 const itemClass =
@@ -39,7 +26,7 @@ const itemClass =
 const groupClass =
   "px-2 pb-1 [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pb-1.5 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-[0.68rem] [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.14em] [&_[cmdk-group-heading]]:text-subtle";
 
-export function CommandPalette({ projects, posts }: PaletteData) {
+export function CommandPalette({ projects }: PaletteData) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const router = useRouter();
@@ -87,14 +74,14 @@ export function CommandPalette({ projects, posts }: PaletteData) {
       <DialogContent className="max-w-2xl p-0" aria-describedby="cmdk-desc">
         <DialogTitle className="sr-only">Command palette</DialogTitle>
         <DialogDescription id="cmdk-desc" className="sr-only">
-          Search sections, projects and articles, open links or change the theme.
+          Search sections and projects, open links or change the theme.
         </DialogDescription>
         <Command label="Command palette" className="flex max-h-[min(70vh,560px)] flex-col" loop>
           <div className="flex items-center gap-3 border-b border-border px-4">
             <Search className="size-4 text-subtle" aria-hidden />
             <Command.Input
               autoFocus
-              placeholder="Search sections, projects, articles…"
+              placeholder="Search sections and projects…"
               className="h-14 flex-1 bg-transparent text-[0.95rem] text-fg outline-none placeholder:text-subtle"
             />
             <kbd className="rounded-md border border-border bg-card-2 px-1.5 py-0.5 font-mono text-[0.65rem] text-subtle">
@@ -143,21 +130,6 @@ export function CommandPalette({ projects, posts }: PaletteData) {
                 </Command.Item>
               ))}
             </Command.Group>
-
-            {posts.length > 0 && (
-              <Command.Group heading="Articles" className={groupClass}>
-                {posts.map((p) => (
-                  <Command.Item
-                    key={p.slug}
-                    value={`article ${p.title}`}
-                    onSelect={() => run(() => go(`/blog/${p.slug}`))}
-                    className={itemClass}
-                  >
-                    <BookOpen /> <span className="truncate">{p.title}</span>
-                  </Command.Item>
-                ))}
-              </Command.Group>
-            )}
 
             <Command.Group heading="Links" className={groupClass}>
               <Command.Item

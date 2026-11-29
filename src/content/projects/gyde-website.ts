@@ -1,6 +1,6 @@
 import type { Project } from "@/types";
 
-// Source: résumé — "Gyde website", May 2023 – Current, professional project.
+// Source: résumé — "Gyde Website", May 2023 – Dec 2024, professional project.
 // REVIEW: add details you can vouch for. Empty sections stay hidden.
 export const gydeWebsite: Project = {
   slug: "gyde-website",
@@ -9,13 +9,13 @@ export const gydeWebsite: Project = {
   category: "Web Platform",
   kind: "Professional",
   organisation: "DAI Labs (Gyde)",
-  period: "May 2023 – Present",
+  period: "May 2023 – Dec 2024",
   year: 2023,
   status: "Live",
   featured: true,
   illustration: "gyde",
   summary:
-    "The website for Gyde, a digital adoption platform that helps businesses improve their website's user experience through digital adoption solutions.",
+    "The website for Gyde, a leading digital adoption platform helping businesses improve their website user experience.",
   stack: ["EJS", "Node.js", "Express", "MongoDB", "npm"],
   links: [{ label: "Visit gyde.ai", href: "https://gyde.ai/", kind: "live" }],
   overview:

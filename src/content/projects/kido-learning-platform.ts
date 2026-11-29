@@ -1,6 +1,6 @@
 import type { Project } from "@/types";
 
-// Source: résumé — "Kidolearning & Kidoschool", Sep 2023 – Current, professional project.
+// Source: résumé — "Kidolearning & Kidoschool", Sep 2023 – Dec 2024, professional project.
 // REVIEW: expand the empty sections (approach, security, trade-offs, lessons, outcome)
 // with details you can personally vouch for. Empty sections stay hidden on the site.
 export const kidoLearningPlatform: Project = {
@@ -10,25 +10,31 @@ export const kidoLearningPlatform: Project = {
   category: "EdTech Platform",
   kind: "Professional",
   organisation: "DAI Labs (Gyde)",
-  period: "Sep 2023 – Present",
+  period: "Sep 2023 – Dec 2024",
   year: 2023,
   status: "Live product",
   featured: true,
   illustration: "kido",
   summary:
-    "An educational, multi-user LMS where users at different levels create, organise, visualise and manage learning within an institution — with analytics, report-card generation and certificate issuance.",
+    "A multi-user learning management system that lets institutions create, organize, visualize and manage learning across every user level — with built-in analytics, report card generation and certificate issuance.",
   stack: ["Angular", "EJS", "Node.js", "Express", "MongoDB", "npm"],
   links: [{ label: "Visit platform", href: "https://mykidolearning.gyde.ai/#/login", kind: "live" }],
   overview:
-    "Kidolearning & Kidoschool is a learning-management platform built for institutions. Users at various levels can create, organise, visualise and manage learning in one place, and the platform includes analytics, report-card generation and certificate issuance.",
+    "Kidolearning & Kidoschool is a multi-user learning management system built for institutions. It lets them create, organize, visualize and manage learning across every user level, with built-in analytics, report card generation and certificate issuance.",
+  features: [
+    "Multi-user, multi-level access",
+    "Learning analytics",
+    "Report card generation",
+    "Certificate issuance",
+  ],
   problem:
     "Institutions need a single place where different kinds of users can organise learning, follow progress and produce documents such as report cards and certificates.",
   challenge:
     "Supporting several user levels from one product — each with its own view of the institution — while keeping data-heavy screens such as analytics and report cards clear and responsive.",
   contribution: [
-    "Built responsive, interactive interfaces with Angular and EJS.",
-    "Integrated the front end with Node.js / Express REST APIs backed by MongoDB.",
-    "Focused on performance and the overall user experience.",
+    "Contributed to building the platform at DAI Labs (Gyde) using Angular, Node.js and MongoDB.",
+    "Built full stack features with Node.js, Express.js and REST APIs for seamless data flow between front end and back end.",
+    "Worked on performance optimization and UX improvements.",
   ],
   approach: [
     "Angular powers the interactive application, while EJS templates render server-side views from Express.",

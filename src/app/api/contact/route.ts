@@ -1,20 +1,13 @@
 import { connection, NextResponse, type NextRequest } from "next/server";
-import { Resend } from "resend";
 import { siteConfig } from "@/config/site";
 import { contactSchema } from "@/lib/contact-schema";
+import { mailProvider, sendContactEmail } from "@/lib/mailer";
 import { rateLimit } from "@/lib/rate-limit";
 
 const MAX_BODY_BYTES = 10_000;
 const MIN_FILL_MS = 2500;
 const LIMIT = 5;
 const WINDOW_MS = 10 * 60 * 1000;
-
-function escapeHtml(s: string) {
-  return s.replace(
-    /[&<>"']/g,
-    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!,
-  );
-}
 
 function clientIp(req: NextRequest) {
   return (
@@ -85,38 +78,22 @@ export async function POST(req: NextRequest) {
     return json(200, { ok: true });
   }
 
-  // 6. Delivery.
-  const apiKey = process.env.RESEND_API_KEY;
-  const to = process.env.CONTACT_TO_EMAIL;
-  const from = process.env.CONTACT_FROM_EMAIL;
-  if (!apiKey || !to || !from) {
-    return json(503, {
-      ok: false,
-      error: `The contact form isn't configured yet. Please email ${siteConfig.email} directly.`,
-      notConfigured: true,
-    });
-  }
-
-  const resend = new Resend(apiKey);
-  const subject = `[Portfolio] ${data.subject}`.replace(/[\r\n]+/g, " ");
-  const text = `From: ${data.name} <${data.email}>\n\n${data.message}`;
-  const html = `<p><strong>From:</strong> ${escapeHtml(data.name)} &lt;${escapeHtml(data.email)}&gt;</p><p><strong>Subject:</strong> ${escapeHtml(data.subject)}</p><hr/><p style="white-space:pre-wrap">${escapeHtml(data.message)}</p>`;
-
-  try {
-    const { error } = await resend.emails.send({ from, to: [to], replyTo: data.email, subject, text, html });
-    if (error) {
-      console.error("[contact] Resend error:", error.name);
-      return json(502, {
+  // 6. Delivery (EmailJS, or Resend as a fallback) — see src/lib/mailer.ts.
+  const result = await sendContactEmail({
+    name: data.name,
+    email: data.email,
+    subject: data.subject,
+    message: data.message,
+  });
+  if (!result.ok) {
+    if (result.error === "not-configured") {
+      return json(503, {
         ok: false,
-        error: "The message could not be sent. Please try again or email me directly.",
+        error: `The contact form isn't configured yet. Please email ${siteConfig.email} directly.`,
+        notConfigured: true,
       });
     }
-  } catch (err) {
-    console.error("[contact] Delivery failed:", err instanceof Error ? err.name : "unknown");
-    return json(502, {
-      ok: false,
-      error: "The message could not be sent. Please try again or email me directly.",
-    });
+    return json(502, { ok: false, error: result.error });
   }
 
   return json(200, { ok: true });
@@ -125,8 +102,5 @@ export async function POST(req: NextRequest) {
 /** Reports (at request time) whether email delivery is configured. Never exposes values. */
 export async function GET() {
   await connection();
-  const configured = Boolean(
-    process.env.RESEND_API_KEY && process.env.CONTACT_TO_EMAIL && process.env.CONTACT_FROM_EMAIL,
-  );
-  return json(200, { configured });
+  return json(200, { configured: mailProvider() !== null });
 }

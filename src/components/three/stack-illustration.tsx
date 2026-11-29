@@ -157,7 +157,7 @@ export function StackIllustration({ className }: { className?: string }) {
       role="img"
       aria-label="Illustration of a full-stack application: a UI layer built with React, Next.js and Angular, an API layer with Node.js and Express, and a data layer with MongoDB."
     >
-      <Slab cy={layers.data} tone={data} label="DATA" tech="MongoDB · SQLite" />
+      <Slab cy={layers.data} tone={data} label="DATA" tech="PostgreSQL · MongoDB" />
       {dbNodes.map(([x, z], i) => (
         <Db key={i} x={x} z={z} cy={layers.data} tone={data} />
       ))}

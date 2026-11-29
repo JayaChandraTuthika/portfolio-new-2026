@@ -13,7 +13,6 @@ export const mainNav: NavItem[] = [
   { label: "Projects", href: "/#projects", section: "projects" },
   { label: "Architecture", href: "/#architecture", section: "architecture" },
   { label: "Certifications", href: "/#certifications", section: "certifications" },
-  { label: "Blog", href: "/blog" },
   { label: "Contact", href: "/#contact", section: "contact" },
 ];
 
@@ -23,6 +22,5 @@ export const pages: NavItem[] = [
   { label: "Experience", href: "/experience" },
   { label: "All projects", href: "/projects" },
   { label: "Inside the Stack", href: "/architecture" },
-  { label: "Blog", href: "/blog" },
   { label: "Contact", href: "/contact" },
 ];

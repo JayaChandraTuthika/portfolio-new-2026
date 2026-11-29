@@ -1,6 +1,5 @@
 import { About } from "@/components/sections/about";
 import { Architecture } from "@/components/sections/architecture";
-import { BlogTeaser } from "@/components/sections/blog-teaser";
 import { Contact } from "@/components/sections/contact";
 import { Credentials } from "@/components/sections/credentials";
 import { Experience } from "@/components/sections/experience";
@@ -27,7 +26,6 @@ export default function HomePage() {
       <ProjectsShowcase />
       <Architecture />
       <Credentials />
-      <BlogTeaser />
       <Contact />
     </>
   );

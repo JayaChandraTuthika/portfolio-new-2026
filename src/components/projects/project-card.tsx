@@ -57,7 +57,10 @@ export function ProjectCard({
             )}
           </ul>
           <div className="mt-auto flex items-center justify-between pt-6 text-sm">
-            <span className="text-subtle">{project.organisation ?? "Independent"}</span>
+            <span className="text-subtle">
+              {project.organisation ??
+                (project.kind === "Professional" ? "Professional project" : "Personal project")}
+            </span>
             <span className="inline-flex items-center gap-1 font-medium text-accent-text">
               Case study
               <ArrowUpRight

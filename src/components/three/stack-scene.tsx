@@ -319,7 +319,12 @@ export default function StackScene({
   const labels: LabelDef[] = [
     { position: [1.9, LAYER_Y.ui + 0.05, -1.45], title: "UI", tech: "React · Next · Angular", color: p.ui },
     { position: [1.9, LAYER_Y.api + 0.05, -1.45], title: "API", tech: "Node · Express", color: p.api },
-    { position: [1.9, LAYER_Y.data + 0.05, -1.45], title: "DATA", tech: "MongoDB", color: p.data },
+    {
+      position: [1.9, LAYER_Y.data + 0.05, -1.45],
+      title: "DATA",
+      tech: "PostgreSQL · MongoDB",
+      color: p.data,
+    },
   ];
 
   useEffect(() => {

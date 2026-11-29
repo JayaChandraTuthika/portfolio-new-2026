@@ -15,7 +15,7 @@ FROM node:${NODE_VERSION} AS builder
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1 \
     NEXT_OUTPUT=standalone
-ARG NEXT_PUBLIC_SITE_URL=https://portfolio.chandra.one
+ARG NEXT_PUBLIC_SITE_URL=https://www.jayachandra.site
 ENV NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL}
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .

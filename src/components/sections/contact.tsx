@@ -20,7 +20,7 @@ export function Contact({ headingAs = "h2" }: { headingAs?: "h1" | "h2" }) {
         <div className="lg:col-span-5">
           <SectionHeading
             as={headingAs}
-            index="08"
+            index="07"
             tag="Contact"
             title="Let's build something people enjoy using."
             description="Hiring for a front-end or full-stack role, or have a project in mind? Send a message — I read every one."
@@ -85,8 +85,7 @@ export function Contact({ headingAs = "h2" }: { headingAs?: "h1" | "h2" }) {
               </li>
             </ul>
             <p className="mt-6 flex items-center gap-2 font-mono text-xs text-subtle">
-              <MapPin className="size-3.5" aria-hidden /> {siteConfig.location.display} ·{" "}
-              {siteConfig.location.coordinates}
+              <MapPin className="size-3.5" aria-hidden /> {siteConfig.location.display}
             </p>
           </Reveal>
         </div>

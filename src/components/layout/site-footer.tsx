@@ -28,9 +28,7 @@ export async function SiteFooter() {
             <span className="font-display text-lg font-semibold tracking-tight">{siteConfig.name}</span>
           </Link>
           <p className="mt-5 text-sm leading-relaxed text-muted">{profile.tagline}</p>
-          <p className="mt-6 font-mono text-xs text-subtle">
-            {siteConfig.location.display} · {siteConfig.location.coordinates}
-          </p>
+          <p className="mt-6 font-mono text-xs text-subtle">{siteConfig.location.display}</p>
         </div>
 
         <FooterColumn title="Sections">

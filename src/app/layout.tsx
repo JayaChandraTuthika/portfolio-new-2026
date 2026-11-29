@@ -10,10 +10,8 @@ import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { siteConfig } from "@/config/site";
 import { projects } from "@/content/projects";
-import { getPosts } from "@/lib/blog";
 import { personJsonLd, websiteJsonLd } from "@/lib/seo";
 import "./globals.css";
-
 
 const display = localFont({
   src: "../fonts/space-grotesk-latin-wght-normal.woff2",
@@ -66,7 +64,6 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   const palette = {
     projects: projects.map((p) => ({ slug: p.slug, title: p.title, category: p.category })),
-    posts: getPosts().map((p) => ({ slug: p.slug, title: p.title })),
   };
 
   return (

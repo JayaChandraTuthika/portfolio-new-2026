@@ -5,7 +5,7 @@ import { Experience } from "@/components/sections/experience";
 export const metadata: Metadata = {
   title: "Experience",
   description:
-    "Work experience of Purna Sri Jayachandra — Fullstack Engineer at Infosec K2K and Fullstack Web Developer at DAI Labs (Gyde).",
+    "Work experience of Purna Sri Jayachandra — Full Stack Engineer at Infosec K2K and Full Stack Web Developer at DAI Labs (Gyde).",
   alternates: { canonical: "/experience" },
 };
 

@@ -9,7 +9,14 @@ test("projects index filters by search", async ({ page }) => {
 });
 
 test("every case study renders its sections", async ({ page }) => {
-  for (const slug of ["kido-learning-platform", "gyde-website", "movify", "portfolio-2026"]) {
+  for (const slug of [
+    "horizon-osint-platform",
+    "auth-ms",
+    "morecambe-fc",
+    "sikh-channel",
+    "kido-learning-platform",
+    "gyde-website",
+  ]) {
     await page.goto(`/projects/${slug}`);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.getByRole("heading", { name: /Overview/ })).toBeVisible();

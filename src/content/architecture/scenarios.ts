@@ -393,7 +393,7 @@ export const scenarios: Scenario[] = [
     ],
     edges: [
       e("browser", "cdn", "GET /"),
-      e("cdn", "server", "miss / dynamic"),
+      e("cdn", "server", "dynamic"),
       e("server", "rsc"),
       e("rsc", "data"),
       e("rsc", "client", "RSC payload", "b", "t"),
@@ -508,7 +508,7 @@ export const scenarios: Scenario[] = [
         label: "Prefetched client navigation",
         description: "A link scrolled into view is prefetched, so the click renders instantly.",
         steps: [
-          { t: 0, log: "Link to /blog enters the viewport.", status: { browser: "active" }, latency: 0 },
+          { t: 0, log: "Link to /projects enters the viewport.", status: { browser: "active" }, latency: 0 },
           {
             t: 500,
             log: "Router prefetches the route's App Shell in the background.",
@@ -1081,7 +1081,7 @@ export const scenarios: Scenario[] = [
         x: 450,
         y: 190,
         description:
-          "A Next.js Route Handler running on the server — the only place the email API key exists.",
+          "A Next.js Route Handler running on the server — the only place the email service credentials exist.",
         details: ["Rejects oversized bodies.", "Returns structured JSON errors."],
       },
       {
@@ -1105,19 +1105,23 @@ export const scenarios: Scenario[] = [
         x: 690,
         y: 320,
         description:
-          "Re-validates every field on the server and escapes content before it goes into an email.",
+          "Re-validates every field on the server with the same Zod schema before anything is sent.",
         details: ["Never trust client-side validation alone."],
       },
       {
-        id: "resend",
-        label: "Resend",
-        sub: "Email API",
+        id: "mailer",
+        label: "EmailJS",
+        sub: "Email API (server-side)",
         kind: "external",
         icon: "mail",
         x: 930,
         y: 190,
-        description: "Transactional email provider that delivers the message.",
-        details: ["If no API key is configured the form says so and offers a mailto link."],
+        description:
+          "Email service that delivers the message using a pre-built template — called from the server, never from the browser.",
+        details: [
+          "Service, template and keys live in server environment variables.",
+          "If nothing is configured the form says so and offers a mailto link.",
+        ],
       },
       {
         id: "inbox",
@@ -1127,7 +1131,7 @@ export const scenarios: Scenario[] = [
         icon: "inbox",
         x: 1160,
         y: 190,
-        description: "The message lands in my inbox with Reply-To set to the sender.",
+        description: "The message lands in my inbox with the sender's name and email.",
         details: [],
       },
     ],
@@ -1136,8 +1140,8 @@ export const scenarios: Scenario[] = [
       e("form", "route", "fetch POST"),
       e("route", "guard"),
       e("guard", "validate", undefined, "b", "t"),
-      e("validate", "resend", "API"),
-      e("resend", "inbox"),
+      e("validate", "mailer", "API"),
+      e("mailer", "inbox"),
     ],
     simulations: [
       {
@@ -1176,17 +1180,17 @@ export const scenarios: Scenario[] = [
           },
           {
             t: 2400,
-            log: "Server-side validation passes; content escaped.",
+            log: "Server-side validation passes.",
             level: "success",
             status: { validate: "ok" },
-            packets: [{ edge: "validate>resend" }],
+            packets: [{ edge: "validate>mailer" }],
             latency: 34,
           },
           {
             t: 3100,
-            log: "Resend accepts the email.",
-            status: { resend: "ok" },
-            packets: [{ edge: "resend>inbox" }],
+            log: "EmailJS accepts the email.",
+            status: { mailer: "ok" },
+            packets: [{ edge: "mailer>inbox" }],
             latency: 310,
           },
           {

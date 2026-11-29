@@ -34,7 +34,7 @@ function terminalData(): TerminalData {
       .map((s) => `${s.label.toLowerCase().padEnd(8)}${s.href}`),
     hobbies: [...profile.about.hobbies],
     languages: [...profile.about.languages],
-    location: `${siteConfig.location.display} (${siteConfig.location.coordinates})`,
+    location: siteConfig.location.display,
   };
 }
 
@@ -58,7 +58,6 @@ function CardLabel({ icon: Icon, children }: { icon: React.ElementType; children
 export function ProfileCard() {
   const rows = [
     ["Based in", siteConfig.location.display],
-    ["Coords", siteConfig.location.coordinates],
     ["Current", `${profile.currentRole.title}, ${profile.currentRole.company}`],
     ["Speaks", profile.about.languages.join(" · ")],
   ];

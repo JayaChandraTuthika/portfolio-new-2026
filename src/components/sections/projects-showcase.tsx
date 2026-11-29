@@ -6,10 +6,17 @@ import { ProjectCard } from "@/components/projects/project-card";
 import { Button } from "@/components/ui/button";
 import { projects } from "@/content/projects";
 
-const spans = ["lg:col-span-7", "lg:col-span-5", "lg:col-span-5", "lg:col-span-7"];
+const spans = [
+  "lg:col-span-7",
+  "lg:col-span-5",
+  "lg:col-span-5",
+  "lg:col-span-7",
+  "lg:col-span-7",
+  "lg:col-span-5",
+];
 
 export function ProjectsShowcase() {
-  const featured = projects.filter((p) => p.featured).slice(0, 4);
+  const featured = projects.filter((p) => p.featured).slice(0, 6);
   return (
     <section id="projects" aria-label="Projects" className="relative scroll-mt-24 py-24 sm:py-32">
       <div className="container-page">
@@ -18,7 +25,7 @@ export function ProjectsShowcase() {
             index="04"
             tag="Projects"
             title="Selected work, shipped to real users."
-            description="Professional products from my time at DAI Labs (Gyde), a personal MERN build, and this site. Each one has a case study."
+            description="Six professional products — an OSINT platform, an auth microservice, a football club's website and CMS, a digital media platform, an LMS and a product website. Each one has a case study."
           />
           <Reveal>
             <Button asChild variant="outline">

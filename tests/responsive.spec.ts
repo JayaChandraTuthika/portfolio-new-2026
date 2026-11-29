@@ -11,7 +11,7 @@ test("mobile menu opens and navigates", async ({ page }) => {
 });
 
 test("no horizontal overflow on small screens", async ({ page }) => {
-  for (const path of ["/", "/projects", "/projects/kido-learning-platform", "/blog", "/architecture"]) {
+  for (const path of ["/", "/projects", "/projects/kido-learning-platform", "/architecture"]) {
     await page.goto(path);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow, path).toBeLessThanOrEqual(1);

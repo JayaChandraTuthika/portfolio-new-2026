@@ -1,6 +1,6 @@
 import { experience, profile, skillCategories } from "@/config/portfolio";
 import { siteConfig } from "@/config/site";
-import type { PostMeta, Project } from "@/types";
+import type { Project } from "@/types";
 
 export function personJsonLd() {
   const current = experience.find((e) => e.end === null);
@@ -23,7 +23,7 @@ export function personJsonLd() {
       addressCountry: "IN",
     },
     worksFor: current ? { "@type": "Organization", name: current.company } : undefined,
-    alumniOf: [{ "@type": "CollegeOrUniversity", name: "Sagi Rama Krishnam Raju Engineering College" }],
+    alumniOf: [{ "@type": "CollegeOrUniversity", name: "Sagi Ramakrishnam Raju Engineering College" }],
     knowsAbout: skillCategories.flatMap((c) => c.items.map((i) => i.name)),
     knowsLanguage: ["English", "Hindi", "Telugu"],
     sameAs: siteConfig.socials.filter((s) => s.id !== "email").map((s) => s.href),
@@ -55,23 +55,6 @@ export function projectJsonLd(p: Project) {
     dateCreated: String(p.year),
     keywords: p.stack.join(", "),
     genre: p.category,
-  };
-}
-
-export function articleJsonLd(meta: PostMeta) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "TechArticle",
-    headline: meta.title,
-    description: meta.description,
-    datePublished: meta.date,
-    dateModified: meta.updated ?? meta.date,
-    url: `${siteConfig.url}/blog/${meta.slug}`,
-    image: `${siteConfig.url}/blog/${meta.slug}/opengraph-image`,
-    author: { "@type": "Person", name: siteConfig.name, url: siteConfig.url },
-    keywords: meta.tags.join(", "),
-    articleSection: meta.category,
-    wordCount: meta.words,
   };
 }
 

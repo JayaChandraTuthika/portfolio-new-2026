@@ -64,7 +64,7 @@ test.describe("home page", () => {
     const page = await ctx.newPage();
     await page.goto("/");
     const opacity = await page
-      .getByText(/Full-stack engineer at Infosec K2K/)
+      .getByText(/Full stack developer with 3\+ years/)
       .evaluate((el) => getComputedStyle(el).opacity);
     expect(Number(opacity)).toBe(1);
     await ctx.close();
