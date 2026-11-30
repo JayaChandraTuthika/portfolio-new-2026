@@ -13,7 +13,8 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
-  `connect-src 'self'${isDev ? " ws: wss:" : ""}`,
+  // api.emailjs.com: the contact form sends from the browser with @emailjs/browser.
+  `connect-src 'self' https://api.emailjs.com${isDev ? " ws: wss:" : ""}`,
   "worker-src 'self' blob:",
   "media-src 'self'",
   "frame-src 'none'",

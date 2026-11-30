@@ -40,6 +40,19 @@ export const siteConfig = {
     display: "Rajahmundry, India",
   },
 
+  /**
+   * EmailJS settings for the contact form. Like the previous portfolio, the form sends
+   * straight from the visitor's browser with `@emailjs/browser`, so it works on any host
+   * without extra setup. These three values are public by design (EmailJS calls it the
+   * *public* key). Never put the EmailJS private key here.
+   * Set NEXT_PUBLIC_EMAILJS_* environment variables to override them per deployment.
+   */
+  emailjs: {
+    serviceId: process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID || "service_ehyhkof",
+    templateId: process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID || "template_epzv3hp",
+    publicKey: process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY || "aVKSRrNO9vwA3dbIm",
+  },
+
   /** Drop a new PDF into /public/resume and update the path to replace it. */
   resume: {
     href: "/resume/Purna-Sri-Jayachandra-Resume.pdf",

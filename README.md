@@ -95,24 +95,21 @@ You never need to edit UI components to change what the site says.
 
 ## Contact form (EmailJS)
 
-The form sends through **EmailJS**, using the same service and template as the previous portfolio. The difference is _where_ it's called from. The old site called EmailJS from the visitor's browser. This site calls EmailJS's REST API from its own server route, so the IDs and keys never reach the browser and every message passes the server-side checks below first.
+The form sends through **EmailJS** from the visitor's browser with [`@emailjs/browser`](https://www.emailjs.com/docs/sdk/installation/), the same way the previous portfolio did, using the same service and template. Because there's no server step, it works on any host (Vercel, Docker, a static CDN) with no environment variables to set.
 
-**Setup**
+**Setup.** Your IDs are already filled in, in `src/config/site.ts`:
 
-1. In the EmailJS dashboard, open **Account → Security** and turn on **"Allow EmailJS API for non-browser applications"**. Without this, EmailJS rejects server requests (403), and the server log tells you so.
-2. Put your IDs in `.env.local`, or in your host's environment settings:
+```ts
+emailjs: {
+  serviceId: process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID || "service_…",
+  templateId: process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID || "template_…",
+  publicKey: process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY || "…",
+},
+```
 
-   ```env
-   EMAILJS_SERVICE_ID=service_xxxxxxx
-   EMAILJS_TEMPLATE_ID=template_xxxxxxx
-   EMAILJS_PUBLIC_KEY=xxxxxxxxxxxxxxxxx
-   # only if "Use Private Key" is enabled in Account → Security (recommended)
-   EMAILJS_PRIVATE_KEY=xxxxxxxxxxxxxxxxx
-   ```
+To use a different service or template, change those values or set the `NEXT_PUBLIC_EMAILJS_*` variables. These three values are public by design: EmailJS calls it the _public_ key. Never put the EmailJS **private** key in the site.
 
-3. Restart the server.
-
-**Template variables.** The server sends the same variable names the old form used, so your existing template keeps working unchanged:
+**Template variables.** The form sends the same variable names the old form used, so your existing template keeps working unchanged:
 
 | Variable              | Value                                                          |
 | --------------------- | -------------------------------------------------------------- |
@@ -122,21 +119,15 @@ The form sends through **EmailJS**, using the same service and template as the p
 | `{{contact_subject}}` | Subject on its own (optional)                                  |
 | `{{reply_to}}`        | Sender's email, for the template's _Reply To_ field (optional) |
 
-**Alternative: Resend.** If you'd rather send from your own domain, leave the EmailJS variables empty and set `RESEND_API_KEY`, `CONTACT_TO_EMAIL` and `CONTACT_FROM_EMAIL` instead. EmailJS is used whenever both are configured.
+Before anything is sent, the form (`src/components/contact/contact-form.tsx`):
 
-If no provider is configured, the form says it isn't set up and offers a working `mailto:` link instead. Nothing fails silently.
+- validates every field with the Zod schema in `src/lib/contact-schema.ts`
+- silently drops bots, detected by a hidden honeypot field and fill time
+- allows one message per minute from the same browser, and says how long to wait
 
-Email credentials are read only on the server (`src/lib/mailer.ts`). The route (`src/app/api/contact/route.ts`):
+If EmailJS returns an error, the form shows it with an `Email me` link. If the IDs are empty, the form says it isn't set up and offers a working `mailto:` link instead. Nothing fails silently. On success, the paper-plane icon from the old site takes off.
 
-- checks that the request comes from the same origin
-- caps the request body size
-- rate-limits each IP to 5 messages per 10 minutes
-- re-validates every field with the shared Zod schema
-- silently drops bots, detected by a honeypot field and fill time
-
-On success, the paper-plane icon from the old site takes off.
-
-The rate limiter keeps its counts in memory on each server instance. If you run several instances, swap it for a shared store such as Redis or Upstash.
+These guards run in the browser, so a determined spammer could skip them and call EmailJS directly with the public key. That's true of any browser-side EmailJS form, including the old one. If spam ever becomes a problem, review the security options in your EmailJS dashboard.
 
 ---
 
@@ -148,7 +139,7 @@ src/
     page.tsx                # home — all sections
     about/ experience/ architecture/ contact/
     projects/ projects/[slug]/      # case studies (+ dynamic OG images)
-    api/contact/ api/health/
+    api/health/
     sitemap.ts robots.ts manifest.ts opengraph-image.tsx icon.svg not-found.tsx
   components/
     ui/            # button, dialog, dropdown, tooltip, inputs, icons, monogram
@@ -190,10 +181,10 @@ The Playwright suite has 20 tests on desktop and mobile. It covers:
 - real 404s
 - the architecture simulation
 - security headers
-- contact API validation, honeypot and origin checks
+- the contact form: validation, sending through EmailJS (mocked), the honeypot, the one-per-minute limit and error handling
 - SEO endpoints
 - the mobile menu
-- horizontal overflow on five pages
+- horizontal overflow on four pages
 
 To run the tests against a Chromium you already have installed, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`.
 
@@ -208,13 +199,13 @@ To run the tests against a Chromium you already have installed, set `PLAYWRIGHT_
 ## Security
 
 - **Headers** (`next.config.ts`):
-  - Content-Security-Policy, with no third-party origins
+  - Content-Security-Policy. The only third-party origin is `https://api.emailjs.com`, which the contact form can connect to.
   - `frame-ancestors 'none'`
   - HSTS in production
   - `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, COOP
   - `X-Powered-By` removed
 - **CSP trade-off.** The policy allows `'unsafe-inline'` for scripts instead of using nonces. This keeps every page statically prerendered and CDN-cacheable, which nonces would prevent. No external scripts are loaded.
-- **Secrets.** Only `NEXT_PUBLIC_SITE_URL` is public. Everything else is read on the server.
+- **Secrets.** The site holds no secrets. `NEXT_PUBLIC_SITE_URL` and the EmailJS service ID, template ID and public key are public by design. The EmailJS private key is never used.
 - **No tracking.** No analytics or third-party embeds.
 - **Simulated features.** The terminal and the architecture simulations are clearly labelled simulations. They never run commands or contact real systems.
 
@@ -295,5 +286,5 @@ Keep secrets in SSM Parameter Store or Secrets Manager and inject them into the 
 - [ ] Read every `REVIEW:` line in `src/config/portfolio.ts` and `src/content/projects/*` and put it in your own words.
 - [ ] Confirm the location, title and dates in `src/config/site.ts` and `portfolio.ts`.
 - [ ] Add a portrait (optional) and replace the résumé PDF if you've updated it.
-- [ ] Turn on "Allow EmailJS API for non-browser applications" in EmailJS and set the `EMAILJS_*` variables on your host, or leave the form in its clearly labelled `mailto` fallback.
+- [ ] Send yourself a test message from the live site's contact form to confirm EmailJS delivers it.
 - [ ] Set `NEXT_PUBLIC_SITE_URL` to the production domain.

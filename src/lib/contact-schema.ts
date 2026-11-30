@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-/** Shared by the client form and the API route — the server re-validates everything. */
+/** Validates the contact form in the browser before anything is sent to EmailJS. */
 export const contactSchema = z.object({
   name: z.string().trim().min(2, "Please enter your name.").max(80, "Name is too long."),
   email: z.email("Please enter a valid email address.").trim().max(254, "Email is too long."),
@@ -11,9 +11,7 @@ export const contactSchema = z.object({
     .min(20, "A few more details would help (20+ characters).")
     .max(4000, "Please keep it under 4,000 characters."),
   /** Honeypot — must stay empty. Hidden from people, tempting for bots. */
-  website: z.string().max(0).optional().or(z.literal("")),
-  /** Milliseconds between the form rendering and submission. */
-  elapsed: z.number().int().nonnegative().optional(),
+  website: z.string().optional(),
 });
 
 export type ContactInput = z.infer<typeof contactSchema>;

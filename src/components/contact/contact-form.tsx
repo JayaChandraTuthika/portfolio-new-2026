@@ -1,35 +1,53 @@
 "use client";
 
+import { send } from "@emailjs/browser";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertTriangle, CheckCircle2, Loader2, Mail, Send } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Textarea } from "@/components/ui/input";
+import { siteConfig } from "@/config/site";
 import { contactSchema, type ContactInput } from "@/lib/contact-schema";
 import { cn } from "@/lib/utils";
 
-type Status =
-  { state: "idle" } | { state: "success" } | { state: "error"; message: string; notConfigured?: boolean };
+type Status = { state: "idle" } | { state: "success" } | { state: "error"; message: string };
+
+const { serviceId, templateId, publicKey } = siteConfig.emailjs;
+const configured = Boolean(serviceId && templateId && publicKey);
+
+/** Real people take longer than this to fill in four fields. Faster submissions are bots. */
+const MIN_FILL_MS = 2500;
+/** One message per minute from the same browser. */
+const MIN_GAP_MS = 60_000;
+const LAST_SENT_KEY = "contact:last-sent";
+
+function readLastSent(fallback: number) {
+  try {
+    return Number(window.localStorage.getItem(LAST_SENT_KEY)) || fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeLastSent(time: number) {
+  try {
+    window.localStorage.setItem(LAST_SENT_KEY, String(time));
+  } catch {
+    // Storage can be unavailable (private mode, blocked cookies). The in-memory value still applies.
+  }
+}
 
 /**
- * Contact form. Asks the server (at runtime) whether email delivery is configured, so
- * pages stay fully static while env vars can still be set per deployment.
- * When delivery isn't configured the form says so and offers a mailto link.
+ * Contact form. Sends straight from the browser with EmailJS (`@emailjs/browser`), the same
+ * way the previous portfolio did, using the IDs in `siteConfig.emailjs`.
+ * Before sending it validates with Zod, drops bots (honeypot + fill time) and allows one
+ * message per minute. If EmailJS isn't configured the form says so and offers a mailto link.
  */
 export function ContactForm({ email }: { email: string }) {
   const [status, setStatus] = useState<Status>({ state: "idle" });
-  const [configured, setConfigured] = useState<boolean | null>(null);
-
-  useEffect(() => {
-    const ctrl = new AbortController();
-    fetch("/api/contact", { signal: ctrl.signal, cache: "no-store" })
-      .then((r) => r.json())
-      .then((d: { configured?: boolean }) => setConfigured(Boolean(d.configured)))
-      .catch(() => {});
-    return () => ctrl.abort();
-  }, []);
+  const lastSentAt = useRef(0);
   const mountedAt = useRef<number | null>(null);
   const form = useForm<ContactInput>({
     resolver: zodResolver(contactSchema),
@@ -39,54 +57,76 @@ export function ContactForm({ email }: { email: string }) {
   const {
     register,
     handleSubmit,
-    setError,
     reset,
     control,
     formState: { errors, isSubmitting },
   } = form;
   const messageLength = useWatch({ control, name: "message" })?.length ?? 0;
 
-  const startTimer = () => {
-    if (mountedAt.current === null) mountedAt.current = performance.now();
+  // Starts when a field is first focused (not the submit button), to measure fill time.
+  const startTimer = (e: React.FocusEvent<HTMLFormElement>) => {
+    if (mountedAt.current !== null || e.target instanceof HTMLButtonElement) return;
+    mountedAt.current = performance.now();
   };
 
   async function submit(values: ContactInput) {
     setStatus({ state: "idle" });
-    const elapsed = mountedAt.current === null ? 0 : Math.round(performance.now() - mountedAt.current);
-    try {
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...values, elapsed }),
-      });
-      const body = (await res.json().catch(() => ({}))) as {
-        ok?: boolean;
-        error?: string;
-        fieldErrors?: Record<string, string>;
-        notConfigured?: boolean;
-      };
-      if (res.ok && body.ok) {
-        setStatus({ state: "success" });
-        reset();
-        mountedAt.current = null;
-        return;
-      }
-      if (body.fieldErrors) {
-        for (const [k, v] of Object.entries(body.fieldErrors)) {
-          if (k in values) setError(k as keyof ContactInput, { message: v });
-        }
-      }
+    const tooFast = mountedAt.current !== null && performance.now() - mountedAt.current < MIN_FILL_MS;
+
+    // Bots fill the hidden field or submit implausibly fast: show success, send nothing.
+    if (values.website || tooFast) {
+      setStatus({ state: "success" });
+      reset();
+      mountedAt.current = null;
+      return;
+    }
+
+    const waitMs = readLastSent(lastSentAt.current) + MIN_GAP_MS - Date.now();
+    if (waitMs > 0) {
       setStatus({
         state: "error",
-        message: body.error ?? "Something went wrong. Please try again.",
-        notConfigured: body.notConfigured,
+        message: `You've just sent a message. Please wait ${Math.ceil(waitMs / 1000)}s before sending another.`,
       });
-    } catch {
-      setStatus({ state: "error", message: "Network error — please check your connection and try again." });
+      return;
+    }
+
+    try {
+      await send(
+        serviceId,
+        templateId,
+        {
+          // Same variable names as the previous portfolio's EmailJS template.
+          contact_name: values.name,
+          contact_email: values.email,
+          contact_message: `Subject: ${values.subject}\n\n${values.message}`,
+          contact_subject: values.subject,
+          reply_to: values.email,
+          from_name: values.name,
+        },
+        { publicKey },
+      );
+      const now = Date.now();
+      lastSentAt.current = now;
+      writeLastSent(now);
+      setStatus({ state: "success" });
+      reset();
+      mountedAt.current = null;
+    } catch (error) {
+      const detail =
+        error && typeof error === "object" && "text" in error && typeof error.text === "string"
+          ? error.text.trim()
+          : "";
+      if (detail) console.error("EmailJS error:", error);
+      setStatus({
+        state: "error",
+        message: detail
+          ? `Sorry, the message couldn't be sent (${detail.slice(0, 120)}). Please try again later.`
+          : "Network error — please check your connection and try again.",
+      });
     }
   }
 
-  const disabled = configured === false;
+  const disabled = !configured;
 
   return (
     <form
@@ -96,7 +136,7 @@ export function ContactForm({ email }: { email: string }) {
       className="relative space-y-5"
       aria-describedby="contact-status"
     >
-      {configured === false && (
+      {disabled && (
         <div
           className="flex gap-3 rounded-xl border border-warning/30 bg-warning/10 p-4 text-sm text-fg"
           role="note"
